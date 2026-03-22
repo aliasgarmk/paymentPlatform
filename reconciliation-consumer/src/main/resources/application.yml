@@ -1,0 +1,41 @@
+server:
+  port: 8086
+
+spring:
+  application:
+    name: reconciliation-consumer
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+    consumer:
+      group-id: reconciliation-consumer
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.paymentplatform.common.dto.event
+
+reconciliation:
+  interval-ms: 2400000
+  s3:
+    bucket: ${RECONCILIATION_S3_BUCKET:payment-platform-reconciliation}
+
+aws:
+  region: ${AWS_REGION:us-east-1}
+  s3:
+    endpoint: ${AWS_S3_ENDPOINT:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+
+logging:
+  level:
+    com.paymentplatform: INFO
+  pattern:
+    console: '{"timestamp":"%d{ISO8601}","level":"%level","service":"reconciliation","traceId":"%X{traceId:-}","correlationId":"%X{correlationId:-}","message":"%msg"}%n'
